@@ -29,9 +29,11 @@ mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, ENTRY, "utf8");
 // Read back what was written: a partial or empty write must fail loudly
-// instead of submitting a blank entry the judge would reject.
+// instead of submitting a blank entry the judge would reject. The read-back
+// must also be exactly one line with no leading/trailing whitespace, or the
+// entry the judge reads is not the entry we gated above.
 const written = readFileSync(outPath, "utf8");
-if (written !== ENTRY) {
+if (written !== ENTRY || written.split("\n").length !== 1 || written !== written.trim()) {
   console.error(
     `Entry mismatch after write: expected ${JSON.stringify(ENTRY)}, got ${JSON.stringify(written)}.`,
   );
